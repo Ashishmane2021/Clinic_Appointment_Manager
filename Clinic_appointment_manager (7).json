@@ -1,0 +1,1616 @@
+{
+  "name": "Clinic_appointment_manager",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment-manager-whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c1525a66-3af9-4759-a47a-c0eecd0bae2b",
+      "name": "Webhook",
+      "webhookId": "e469d0dd-5a52-4003-b579-b50aaa02a104"
+    },
+    {
+      "parameters": {
+        "tableId": "patients",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "name",
+              "fieldValue": "={{ $('Webhook').item.json.body.name }}"
+            },
+            {
+              "fieldId": "age",
+              "fieldValue": "={{ $('Webhook').item.json.body.age }}"
+            },
+            {
+              "fieldId": "gender",
+              "fieldValue": "={{ $('Webhook').item.json.body.gender }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $('Webhook').item.json.body.phone }}"
+            },
+            {
+              "fieldId": "emergency_phone",
+              "fieldValue": "={{ $('Webhook').item.json.body.emergency_phone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        896,
+        144
+      ],
+      "id": "5e6ae07a-0fec-47c0-a0a8-4b5b952c9f95",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ba79c664-7947-46c2-9d9c-c3a8dceeb6e2",
+              "leftValue": "={{ $json.pateint_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        0
+      ],
+      "id": "8f7c853d-551b-4a0d-8f50-ecaee018dbca",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"data\": {\n    \"patient_id\": \"{{ $json.pateint_id }}\",\n    \"name\": \"{{ $json.name }}\",\n    \"is_existing_patient\": true\n  },\n  \"message\": \"Existing patient found.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        -16
+      ],
+      "id": "e7384f6a-34a6-4dd5-a472-c4ad6395ec42",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"data\": {\n    \"patient_id\": \"{{ $json.pateint_id }}\",\n    \"name\": \"{{ $json.name }}\",\n    \"is_existing_patient\": false\n  },\n  \"message\": \"Patient registered successfully.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1104,
+        144
+      ],
+      "id": "5cb7fe36-08a4-4b38-ac7a-8cfb21fbec98",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "getAll",
+        "tableId": "patients",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.phone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "872f9222-3035-4872-8390-16449b1663e1",
+      "name": "Get many rows",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "getAll",
+        "tableId": "doctor_schedule",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "doctor_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "available"
+            },
+            {
+              "keyName": "date",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook1').item.json.body.date }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        640,
+        368
+      ],
+      "id": "e0acdb6c-5503-4d77-80a9-ab56d4547389",
+      "name": "Get many rows1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "get-available-slots",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        480
+      ],
+      "id": "36b930d2-093e-4097-82af-52fff0f05e26",
+      "name": "Webhook1",
+      "webhookId": "031af08a-d576-40e2-8424-30d27c893db5"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "book-appointment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        880
+      ],
+      "id": "9a0533bb-1e7f-4bb4-bc41-e9aab8d36ccb",
+      "name": "Webhook2",
+      "webhookId": "fbb1c537-3c8c-4e23-8f73-4d0c47d6d3e0"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "doctor_schedule",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schedule_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.schedule_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "available"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        880
+      ],
+      "id": "27f3cb77-a88a-4bfa-b12b-5c7303d7eb9c",
+      "name": "Get many rows2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "doctor_schedule",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schedule_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.schedule_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "booked"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        784,
+        880
+      ],
+      "id": "4150e884-09ae-41c4-97d8-da6dd4edaf4a",
+      "name": "Update a row",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Slot not available, please select another.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        1008
+      ],
+      "id": "56ca5a46-b001-4856-bc6c-3c259c2035fc",
+      "name": "Respond to Webhook3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"data\": {\n    \"appointment_id\": {{ $json.appointment_id }}\n  },\n  \"message\": \"Appointment booked successfully\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        880
+      ],
+      "id": "0fb6a9df-e2e6-4656-b255-fcdcb0d5de48",
+      "name": "Respond to Webhook4",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## Workflow 1: creating Patient ID\n1. adding patient info to database if new\n2. fetching patient_id from database if visited earlier",
+        "height": 384,
+        "width": 1456,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "c29e03b9-b53a-4a94-b211-d56112826316",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const slots = $input.all().map(item => ({\n  schedule_id: item.json.schedule_id,\n  start_time: item.json.start_time,\n  end_time: item.json.end_time\n}));\n\nreturn [\n  {\n    json: {\n      success: true,\n      \"doctor\": {\n        \"doctor_id\":$('Get many rows3').first().json.id ,\n        \"doctor_name\": $('Get many rows3').first().json.doctor_name\n    },\n      slots: slots\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        352
+      ],
+      "id": "f5cc44f9-94e8-4549-9fa4-f4f570514cea",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "getAll",
+        "tableId": "doctors",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "department",
+              "condition": "ilike",
+              "keyValue": "={{ $json.body.department }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        480
+      ],
+      "id": "693a86c5-7c80-44ae-b8c1-1bc801cedcab",
+      "name": "Get many rows3",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1248,
+        352
+      ],
+      "id": "13f5823f-38f9-4f05-addd-879aaa29718c",
+      "name": "Respond to Webhook2",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7689ef36-3885-4350-95e6-cf94c07ab222",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        480
+      ],
+      "id": "00b5d98b-430d-4797-bef4-897eae33c623",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7689ef36-3885-4350-95e6-cf94c07ab222",
+              "leftValue": "={{ $json.schedule_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        368
+      ],
+      "id": "2949b1a9-d7c1-485a-ac78-b053589c9540",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"No doctor available for this department.\" }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        592
+      ],
+      "id": "4bc9eae6-c838-4fe7-87dd-840ec9bc6ac9",
+      "name": "Respond to Webhook5"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"No available slots for this doctor on the selected date.\" }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        528
+      ],
+      "id": "ff20bb53-161a-42f2-a1b0-7f6cf3d536e0",
+      "name": "Respond to Webhook6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "21b802cf-e149-40ca-a8d9-f556b29a0cff",
+              "leftValue": "={{ $json.schedule_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        880
+      ],
+      "id": "588c5145-e677-4966-a260-713d8ee0d618",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "tableId": "appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "patient_id",
+              "fieldValue": "={{ $('Webhook2').item.json.body.patient_id }}"
+            },
+            {
+              "fieldId": "doctor_id",
+              "fieldValue": "={{ $('Webhook2').item.json.body.doctor_id }}"
+            },
+            {
+              "fieldId": "schedule_id",
+              "fieldValue": "={{ $('Webhook2').item.json.body.schedule_id }}"
+            },
+            {
+              "fieldId": "duration",
+              "fieldValue": "={{ $('Webhook2').item.json.body.duration }}"
+            },
+            {
+              "fieldId": "symptoms",
+              "fieldValue": "={{ $('Webhook2').item.json.body.symptoms }}"
+            },
+            {
+              "fieldId": "severity",
+              "fieldValue": "={{ $('Webhook2').item.json.body.severity }}"
+            },
+            {
+              "fieldId": "notes",
+              "fieldValue": "={{ $('Webhook2').item.json.body.notes }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "confirmed"
+            },
+            {
+              "fieldId": "priority",
+              "fieldValue": "={{ $('Webhook2').item.json.body.priority }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        976,
+        880
+      ],
+      "id": "4b37b284-0a79-41bb-923d-5ef461f0f08d",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## WORKFLOW 2 : getting available appointment slots\n",
+        "height": 400,
+        "width": 1472
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "c532c594-01ba-43af-adbc-00db9752525e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## WORKFLOW 3 : get and book available appointment slots\n",
+        "height": 400,
+        "width": 1472,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        800
+      ],
+      "typeVersion": 1,
+      "id": "4ad373a3-edc2-4b9e-b0ef-774be7b560fd",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Workflow 4: Get appointment",
+        "height": 384,
+        "width": 1456,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1488,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "2587f4f1-d901-4bd0-9769-0ac7dc27dc26",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "get-appointment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1504,
+        48
+      ],
+      "id": "c1abd14c-b06f-43c3-8053-9de597b01a89",
+      "name": "Webhook3",
+      "webhookId": "4dda151b-7fa1-4d4d-9de1-5d0ec247625a"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.patient_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        48
+      ],
+      "id": "20eb71ec-efe4-4746-965c-f74ad195442b",
+      "name": "Get many rows4",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "doctors",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.doctor_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        48
+      ],
+      "id": "6bbb1e0e-02c9-404e-8e2c-ab057c7dd9f7",
+      "name": "Get a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "appointment_id",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        48
+      ],
+      "id": "da35c96c-d65f-4817-ab24-bce8c10293d8",
+      "name": "Get a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"appointments\":[\n      {\n          \"appointment_id\":{{ $('Get a row1').item.json.appointment_id }},\n          \"schedule_id\" :{{ $json.schedule_id }} ,\n          \"doctor_id\" : {{ $('Get a row1').item.json.doctor_id }},  \n          \"doctor\":\"{{ $('Get a row').item.json.doctor_name }}\",\n          \"department\":\"{{ $('Get a row').item.json.department }}\",\n          \"date\":\"{{ $json.date }}\",\n          \"time\":\"{{ $json.start_time }}\",\n          \"status\":\"{{ $('Get a row1').item.json.status }}\",\n          \"priority\":\"{{ $('Get a row1').item.json.priority }}\",\n          \"notes\":\"{{ $('Get a row1').item.json.symptoms }}\"\n      }\n  ]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2512,
+        48
+      ],
+      "id": "1e2d592e-b917-4c52-b8a5-3daf20ee4641",
+      "name": "Respond to Webhook7"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "doctor_schedule",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schedule_id",
+              "keyValue": "={{ $('Get a row1').item.json.schedule_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2336,
+        48
+      ],
+      "id": "957e822f-780e-4446-85e4-45e22f420b25",
+      "name": "Get a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## WORKFLOW 5 : Cancel Appointment\n",
+        "height": 400,
+        "width": 1472
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1488,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "71d6515f-b6a8-4705-a757-f3a288aef1ec",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cancel-appointment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1504,
+        496
+      ],
+      "id": "15d73b23-4a3e-441e-8dca-8996223ee441",
+      "name": "Webhook4",
+      "webhookId": "e8234397-f31b-45fe-bfd4-21a109da3d4a"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "appointment_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.appointment_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "cancelled"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        496
+      ],
+      "id": "d4f8f6b2-8e93-46d7-93b2-23322790d648",
+      "name": "Update a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "doctor_schedule",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schedule_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.schedule_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "available"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        496
+      ],
+      "id": "d5e5dd11-b0ae-4ae2-a87a-1202a1656f87",
+      "name": "Update a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n    \"success\": true,\n    \"message\": \"Appointment cancelled.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2128,
+        496
+      ],
+      "id": "2f9ee737-badb-46cf-b923-5ed8a3c32b02",
+      "name": "Respond to Webhook8"
+    },
+    {
+      "parameters": {
+        "content": "## Workflow 6: Reschedule Appointment\n",
+        "height": 400,
+        "width": 1572,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1488,
+        800
+      ],
+      "typeVersion": 1,
+      "id": "5e68d046-4285-4526-8ecb-092b8ca3d5c8",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reschedule-appointment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1520,
+        912
+      ],
+      "id": "57d8f82f-b2c3-4f0c-a73a-8071ab6559ae",
+      "name": "Webhook5",
+      "webhookId": "a1a7da33-0fa2-4b49-b0b3-a020b9e96911"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "appointment_id",
+              "keyValue": "={{ $json.body.appointment_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        912
+      ],
+      "id": "08ee452c-a189-426c-b30c-eddacd3ff446",
+      "name": "Get a row3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "de63abbe-64c8-40ad-b14e-1456b3591dfb",
+              "leftValue": "={{ $json.appointment_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1904,
+        912
+      ],
+      "id": "42f2be18-38fc-45fd-8293-a44e8fe7c937",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "doctor_schedule",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schedule_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.schedule_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "available"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        832
+      ],
+      "id": "0407757c-eccb-4f76-a38f-6a52e5c1d979",
+      "name": "Update a row3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "doctor_schedule",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schedule_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook5').item.json.body.new_schedule_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "booked"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2528,
+        816
+      ],
+      "id": "96a54071-b524-45b1-8544-dfaac4bed807",
+      "name": "Update a row4",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "appointment_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Get a row3').item.json.appointment_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "schedule_id",
+              "fieldValue": "={{ $json.schedule_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        832
+      ],
+      "id": "93a8c2b1-afd8-4e56-9efb-d95eb5777eaf",
+      "name": "Update a row5",
+      "credentials": {
+        "supabaseApi": {
+          "id": "kV0jKAnBbbC4YI99",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\" : false,\n  \"message\" : \"Appointment slot not found\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2096,
+        1088
+      ],
+      "id": "88de4f60-6030-4074-b02f-7f14ded4434c",
+      "name": "Respond to Webhook9"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Appointment rescheduled successfully.\",\n  \"data\": {\n    \"appointment_id\": {{ $json.appointment_id }}\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2944,
+        832
+      ],
+      "id": "643b5ce4-04a0-48b7-9c13-995df8f7e855",
+      "name": "Respond to Webhook10"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5fd32a79-d4eb-4d71-9e7f-4225ecd5c0d8",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "confirmed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2096,
+        896
+      ],
+      "id": "34c2a39e-c2e5-4420-9577-d9600d14fc51",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Cancelled appointments cannot be rescheduled.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2336,
+        1072
+      ],
+      "id": "c7abbef6-55eb-471a-a295-816945e11dc6",
+      "name": "Respond to Webhook11"
+    }
+  ],
+  "pinData": {
+    "Webhook3": [
+      {
+        "json": {
+          "body": {
+            "patient_id": 545
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Get many rows3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Get many rows2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows3": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "Get many rows4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows4": {
+      "main": [
+        [
+          {
+            "node": "Get a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row1": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "Get a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook4": {
+      "main": [
+        [
+          {
+            "node": "Update a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row1": {
+      "main": [
+        [
+          {
+            "node": "Update a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook5": {
+      "main": [
+        [
+          {
+            "node": "Get a row3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row3": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row3": {
+      "main": [
+        [
+          {
+            "node": "Update a row4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row4": {
+      "main": [
+        [
+          {
+            "node": "Update a row5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row5": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Update a row3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0e9574fa-6dfc-4518-8862-68aa509d93f9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6bfb50057fe74c9c537851be6f7b3da951769909c069dec568854562282975ad"
+  },
+  "id": "MqzNMiO18O03cozB",
+  "tags": []
+}
